@@ -42,7 +42,7 @@ interface ModelCatalogSource {
 const MODEL_CATALOGS = {
   baseten: {
     url: 'https://inference.baseten.co/v1/models',
-    platformKey: () => env.BASETEN_API_KEY,
+    platformKey: () => (isHosted ? undefined : env.BASETEN_API_KEY),
     parse: (body) =>
       basetenUpstreamResponseSchema.parse(body).data.map((model) => `baseten/${model.id}`),
   },
@@ -60,7 +60,7 @@ const MODEL_CATALOGS = {
   },
   together: {
     url: 'https://api.together.ai/v1/models',
-    platformKey: () => env.TOGETHER_API_KEY,
+    platformKey: () => (isHosted ? undefined : env.TOGETHER_API_KEY),
     parse: (body) =>
       togetherUpstreamResponseSchema
         .parse(body)

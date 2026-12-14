@@ -474,6 +474,49 @@ describe('getApiKeyWithBYOK for Fireworks', () => {
   })
 })
 
+describe('getApiKeyWithBYOK for Together and Baseten', () => {
+  beforeEach(() => {
+    resetDbChainMock()
+    setEnvFlags({ isHosted: true })
+    setEnv({
+      TOGETHER_API_KEY: 'platform-together-key',
+      BASETEN_API_KEY: 'platform-baseten-key',
+    })
+  })
+
+  it('never serves the platform Together env key on hosted deployments', async () => {
+    await expect(
+      getApiKeyWithBYOK(
+        'together',
+        'together/meta-llama/Llama-3.3-70B-Instruct',
+        uniqueWorkspaceId()
+      )
+    ).rejects.toThrow('API key is required for Together AI')
+  })
+
+  it('never serves the platform Baseten env key on hosted deployments', async () => {
+    await expect(
+      getApiKeyWithBYOK('baseten', 'baseten/deepseek-ai/DeepSeek-V3', uniqueWorkspaceId())
+    ).rejects.toThrow('API key is required for Baseten')
+  })
+
+  it('falls back to the env key for Together and Baseten when self-hosted', async () => {
+    setEnvFlags({ isHosted: false })
+
+    await expect(
+      getApiKeyWithBYOK(
+        'together',
+        'together/meta-llama/Llama-3.3-70B-Instruct',
+        uniqueWorkspaceId()
+      )
+    ).resolves.toEqual({ apiKey: 'platform-together-key', isBYOK: false })
+
+    await expect(
+      getApiKeyWithBYOK('baseten', 'baseten/deepseek-ai/DeepSeek-V3', uniqueWorkspaceId())
+    ).resolves.toEqual({ apiKey: 'platform-baseten-key', isBYOK: false })
+  })
+})
+
 describe('getApiKeyWithBYOK for Nebius', () => {
   beforeEach(() => {
     resetDbChainMock()
