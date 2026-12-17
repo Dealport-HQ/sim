@@ -170,6 +170,7 @@ export const POST = withRouteHandler(async (request: NextRequest) => {
           },
         ],
         proration_behavior: 'always_invoice',
+        payment_behavior: 'error_if_incomplete',
       })
     }
 

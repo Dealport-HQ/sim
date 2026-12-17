@@ -343,7 +343,7 @@ export async function getApiKeyWithBYOK(
     if (userProvidedKey) {
       return { apiKey: userProvidedKey, isBYOK: false }
     }
-    if (env.TOGETHER_API_KEY) {
+    if (!isHosted && env.TOGETHER_API_KEY) {
       return { apiKey: env.TOGETHER_API_KEY, isBYOK: false }
     }
     throw new Error(`API key is required for Together AI ${model}`)
@@ -360,7 +360,7 @@ export async function getApiKeyWithBYOK(
     if (userProvidedKey) {
       return { apiKey: userProvidedKey, isBYOK: false }
     }
-    if (env.BASETEN_API_KEY) {
+    if (!isHosted && env.BASETEN_API_KEY) {
       return { apiKey: env.BASETEN_API_KEY, isBYOK: false }
     }
     throw new Error(`API key is required for Baseten ${model}`)
